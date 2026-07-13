@@ -1,0 +1,92 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* AfyaYetu — Kenyan flag palette
+     Kenya flag: black (people), red (struggle), green (agriculture), white (peace).
+     Primary interactive: flag green. Accents: flag red. Signature: gold retained
+     to echo the Maasai shield trim on the flag. */
+  --ink: #0b0b0b;              /* flag black */
+  --pine: #006b3f;             /* flag green — primary interactive */
+  --pine-deep: #004b2c;        /* deeper green for hover / dark surfaces */
+  --sage: #d9ebe2;             /* soft green for chip / muted backgrounds */
+  --msafi: #f7fbf9;             /* off-white body background */
+  --gold: #f0b429;              /* signature gold (Maasai shield trim vibe) */
+  --clay: #bb0000;             /* flag red — alerts, accents */
+  --white: #ffffff;
+}
+
+body {
+  background: var(--msafi);
+  color: var(--ink);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+/* Signature strip: horizontal Kenyan-flag bands (black · white · red · white · green). */
+.kanga-strip {
+  height: 12px;
+  background: linear-gradient(
+    to bottom,
+    var(--ink) 0 32%,
+    var(--white) 32% 36%,
+    var(--clay) 36% 64%,
+    var(--white) 64% 68%,
+    var(--pine) 68% 100%
+  );
+}
+
+/* Presence dots for messaging / provider search */
+.presence-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  vertical-align: middle;
+}
+.presence-online { background: #10b981; }
+.presence-away { background: #f59e0b; }
+.presence-offline { background: #9ca3af; }
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+}
+
+.card {
+  @apply bg-white rounded-2xl border border-emerald-900/10 shadow-sm;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--pine)] px-5 py-3 font-semibold text-white transition hover:bg-[var(--pine-deep)] disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-900/15 bg-white px-5 py-3 font-semibold text-[var(--pine-deep)] transition hover:bg-[var(--sage)];
+}
+
+.input {
+  @apply w-full rounded-xl border border-emerald-900/15 bg-white px-4 py-3 text-sm outline-none transition focus:border-[var(--pine)] focus:ring-2 focus:ring-emerald-700/20;
+}
+
+.label {
+  @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-emerald-950/60;
+}
+
+.badge {
+  @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "afyayetu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AfyaYetu — Kenya's digital healthcare marketplace. Find verified care, book, and pay with M-Pesa.",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "prisma generate && prisma db push --skip-generate && node prisma/seed.mjs && next build",
+    "start": "next start",
+    "db:push": "prisma db push",
+    "db:seed": "node prisma/seed.mjs"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.mjs"
+  },
+  "dependencies": {
+    "@prisma/client": "5.22.0",
+    "bcryptjs": "^2.4.3",
+    "jose": "^5.9.6",
+    "date-fns": "^3.6.0",
+    "leaflet": "1.9.4",
+    "next": "14.2.15",
+    "qrcode": "^1.5.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-leaflet": "4.2.1",
+    "recharts": "^2.13.3",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/leaflet": "^1.9.12",
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.47",
+    "prisma": "5.22.0",
+    "tailwindcss": "^3.4.14",
+    "typescript": "^5.6.3"
+  }
+}

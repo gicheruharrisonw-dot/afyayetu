@@ -1,0 +1,443 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Users & Roles ────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  role         String   // PATIENT | PRACTITIONER | FACILITY | ADMIN | SUPER_ADMIN
+  fullName     String
+  email        String   @unique
+  phone        String   @unique
+  passwordHash String
+  nationalId   String?
+  status       String   @default("ACTIVE") // ACTIVE | SUSPENDED | DELETED
+  photoUrl     String?
+  lastSeenAt   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  patientProfile      PatientProfile?
+  practitionerProfile PractitionerProfile?
+  facilityProfile     FacilityProfile?
+
+  appointmentsAsPatient  Appointment[]  @relation("PatientAppointments")
+  appointmentsAsProvider Appointment[]  @relation("ProviderAppointments")
+  paymentsMade           Payment[]
+  sentMessages           Message[]      @relation("SentMessages")
+  conversationsA         Conversation[] @relation("ConvA")
+  conversationsB         Conversation[] @relation("ConvB")
+  prescriptionsIssued    Prescription[] @relation("PrescriberRx")
+  prescriptionsReceived  Prescription[] @relation("PatientRx")
+  recordsAsPatient       MedicalRecord[] @relation("PatientRecords")
+  recordsAuthored        MedicalRecord[] @relation("AuthoredRecords")
+  complaintsFiled        Complaint[]    @relation("ComplaintsFiled")
+  complaintsAgainst      Complaint[]    @relation("ComplaintsAgainst")
+  reviewsWritten         Review[]       @relation("ReviewsWritten")
+  reviewsReceived        Review[]       @relation("ReviewsReceived")
+  auditLogs              AuditLog[]
+  nextOfKin              NextOfKin[]
+  availability           Availability[]
+  services               Service[]
+  medicalDocsOwned       MedicalDocument[] @relation("MedicalDocOwner")
+  medicalDocsUploaded    MedicalDocument[] @relation("MedicalDocUploader")
+  complianceDocs         ComplianceDocument[]
+  aiChatSessions         AiChatSession[]
+}
+
+model PatientProfile {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateOfBirth    String?
+  gender         String?
+  bloodGroup     String?
+  county         String?
+  subCounty      String?
+  allergies      String?
+  chronicIllness String?
+  shaNumber      String?
+  insurer        String?
+  aboutMe        String?
+  street         String?
+  // Care recipient (booking for a child/dependant — Patient module spec §4)
+  careRelationship String?
+  careRecipientAge Int?
+  careDiagnosis    String?
+}
+
+model PractitionerProfile {
+  id                 String  @id @default(cuid())
+  userId             String  @unique
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category           String  // Medical Doctor, Nurse, Clinical Officer, ...
+  specialty          String
+  registrationNumber String
+  licenceNumber      String
+  licenceExpiry      String?
+  regulatoryBody     String? // KMPDC, NCK, COC, PPB, KMLTTB, KNDI
+  yearsExperience    Int     @default(0)
+  biography          String?
+  languages          String? // comma separated
+  county             String
+  subCounty          String?
+  consultationFee    Int     @default(0) // KES
+  telemedicineFee    Int     @default(0)
+  homeVisitFee       Int     @default(0)
+  offersTelemedicine Boolean @default(false)
+  offersHomeVisits   Boolean @default(false)
+  verification       String  @default("PENDING") // PENDING | UNDER_REVIEW | VERIFIED | REJECTED | SUSPENDED | EXPIRED
+  verificationNote   String?
+  ratingAvg          Float   @default(0)
+  ratingCount        Int     @default(0)
+}
+
+model FacilityProfile {
+  id                 String  @id @default(cuid())
+  userId             String  @unique
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  facilityType       String  // Hospital, Clinic, Pharmacy, Laboratory, Ambulance, Nursing Home, Mortuary...
+  registrationNumber String
+  kraPin             String?
+  facilityLicence    String
+  shaAccreditation   String?
+  county             String
+  subCounty          String?
+  address            String?
+  bedCapacity        Int?
+  is24Hour           Boolean @default(false)
+  hasEmergency       Boolean @default(false)
+  hasPharmacy        Boolean @default(false)
+  hasLaboratory      Boolean @default(false)
+  hasAmbulance       Boolean @default(false)
+  verification       String  @default("PENDING")
+  verificationNote   String?
+  ratingAvg          Float   @default(0)
+  ratingCount        Int     @default(0)
+}
+
+// Registered children (childcare module — birth to 18)
+model Child {
+  id           String  @id @default(cuid())
+  parentId     String
+  fullName     String
+  dateOfBirth  String
+  gender       String?
+  birthCertNo  String?
+  bloodGroup   String?
+  allergies    String?
+  createdAt    DateTime @default(now())
+}
+
+// Registered elders (aged-care module)
+model Elder {
+  id          String   @id @default(cuid())
+  carerId     String
+  fullName    String
+  dateOfBirth String?
+  conditions  String?  // chronic diseases, dementia, mobility...
+  mobility    String?  // Independent | Walking aid | Wheelchair | Bedridden
+  bloodGroup  String?
+  createdAt   DateTime @default(now())
+}
+
+model NextOfKin {
+  id           String @id @default(cuid())
+  userId       String
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName     String
+  relationship String
+  phone        String
+  isEmergency  Boolean @default(true)
+}
+
+// ─── Scheduling & Appointments ────────────────────────────────────
+
+model Availability {
+  id        String @id @default(cuid())
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dayOfWeek Int    // 0=Sunday ... 6=Saturday
+  startTime String // "08:00"
+  endTime   String // "17:00"
+}
+
+model Service {
+  id          String  @id @default(cuid())
+  userId      String
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  fee         Int     @default(0)
+  durationMin Int     @default(30)
+  type        String  @default("PHYSICAL") // PHYSICAL | TELEMEDICINE | HOME_VISIT | LAB | IMAGING
+  active      Boolean @default(true)
+}
+
+model Appointment {
+  id         String   @id @default(cuid())
+  patientId  String
+  patient    User     @relation("PatientAppointments", fields: [patientId], references: [id])
+  providerId String
+  provider   User     @relation("ProviderAppointments", fields: [providerId], references: [id])
+  serviceId  String?
+  type       String   @default("PHYSICAL") // PHYSICAL | TELEMEDICINE | HOME_VISIT
+  forMember  String?  // family member this booking is for, e.g. "Alfie (Child, 7)" — null = self
+  reason     String?
+  date       String   // "2026-07-10"
+  time       String   // "10:30"
+  fee        Int      @default(0)
+  status     String   @default("PENDING_PAYMENT") // PENDING_PAYMENT | PENDING | CONFIRMED | CHECKED_IN | IN_CONSULTATION | COMPLETED | CANCELLED | NO_SHOW | DECLINED
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  payments      Payment[]
+  prescriptions Prescription[]
+  review        Review?
+}
+
+// ─── Payments (M-Pesa) ────────────────────────────────────────────
+
+model Payment {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id])
+  appointmentId     String?
+  appointment       Appointment? @relation(fields: [appointmentId], references: [id])
+  purpose           String   @default("APPOINTMENT") // APPOINTMENT | CHAT_UNLOCK | SUBSCRIPTION
+  method            String   @default("MPESA") // MPESA | CARD | INSURANCE | CASH
+  phone             String
+  amount            Int
+  status            String   @default("PENDING") // PENDING | COMPLETED | FAILED | CANCELLED | REFUNDED
+  merchantRequestId String?
+  checkoutRequestId String?  @unique
+  mpesaReceipt      String?
+  resultDesc        String?
+  simulated         Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// ─── Messaging (payment-gated consultations) ──────────────────────
+
+model Conversation {
+  id         String    @id @default(cuid())
+  userAId    String
+  userA      User      @relation("ConvA", fields: [userAId], references: [id])
+  userBId    String
+  userB      User      @relation("ConvB", fields: [userBId], references: [id])
+  unlocked   Boolean   @default(false)
+  expiresAt  DateTime?
+  createdAt  DateTime  @default(now())
+  messages   Message[]
+
+  @@unique([userAId, userBId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation("SentMessages", fields: [senderId], references: [id])
+  body           String
+  createdAt      DateTime     @default(now())
+  readAt         DateTime?
+}
+
+// ─── Clinical ─────────────────────────────────────────────────────
+
+model Prescription {
+  id            String   @id @default(cuid())
+  appointmentId String?
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id])
+  prescriberId  String
+  prescriber    User     @relation("PrescriberRx", fields: [prescriberId], references: [id])
+  patientId     String
+  patient       User     @relation("PatientRx", fields: [patientId], references: [id])
+  diagnosis     String?
+  status        String   @default("ISSUED") // DRAFT | ISSUED | DISPENSED | CANCELLED | EXPIRED
+  createdAt     DateTime @default(now())
+  items         PrescriptionItem[]
+}
+
+model PrescriptionItem {
+  id             String       @id @default(cuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medication     String
+  dosage         String
+  frequency      String
+  durationDays   Int          @default(5)
+  instructions   String?
+}
+
+model MedicalRecord {
+  id        String   @id @default(cuid())
+  patientId String
+  patient   User     @relation("PatientRecords", fields: [patientId], references: [id])
+  authorId  String
+  author    User     @relation("AuthoredRecords", fields: [authorId], references: [id])
+  type      String   @default("CONSULTATION") // CONSULTATION | LAB | IMAGING | DISCHARGE | VACCINATION | REFERRAL
+  title     String
+  notes     String
+  createdAt DateTime @default(now())
+}
+
+// ─── Trust, Governance & Config ───────────────────────────────────
+
+model Review {
+  id            String   @id @default(cuid())
+  appointmentId String   @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  reviewerId    String
+  reviewer      User     @relation("ReviewsWritten", fields: [reviewerId], references: [id])
+  revieweeId    String
+  reviewee      User     @relation("ReviewsReceived", fields: [revieweeId], references: [id])
+  rating        Int
+  comment       String?
+  createdAt     DateTime @default(now())
+}
+
+model Complaint {
+  id          String   @id @default(cuid())
+  filerId     String
+  filer       User     @relation("ComplaintsFiled", fields: [filerId], references: [id])
+  againstId   String?
+  against     User?    @relation("ComplaintsAgainst", fields: [againstId], references: [id])
+  category    String   @default("SERVICE") // SERVICE | BILLING | CONDUCT | PRIVACY | TECHNICAL | FRAUD
+  subject     String
+  details     String
+  status      String   @default("SUBMITTED") // SUBMITTED | UNDER_REVIEW | INVESTIGATING | RESOLVED | CLOSED
+  resolution  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String?
+  entityId  String?
+  detail    String?
+  ip        String?
+  createdAt DateTime @default(now())
+}
+
+model County {
+  id   Int    @id
+  name String @unique
+}
+
+model Specialty {
+  id   String @id @default(cuid())
+  name String @unique
+}
+
+model SystemSetting {
+  key   String @id
+  value String
+}
+
+// ─── Other services: ambulance hire, patient transport, home nursing ──
+model ServiceRequest {
+  id         String   @id @default(cuid())
+  patientId  String
+  facilityId String?  // chosen verified facility (user id); null = unassigned, coordinator routes
+  prescriptionKey String? // uploaded script for pharmacy delivery (secure file key)
+  type      String   // AMBULANCE | PATIENT_TRANSPORT | HOME_NURSING
+  details   String
+  county    String?
+  pickup    String?
+  dropoff   String?
+  date      String?
+  time      String?
+  phone     String
+  status    String   @default("REQUESTED") // REQUESTED | DISPATCHED | IN_PROGRESS | COMPLETED | CANCELLED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ─── Medical images & documents (patient-owned) ───────────────────
+// Uploaded by the patient (or by a treating practitioner during a
+// booking), viewable by the patient, admins, and practitioners with an
+// active appointment relationship. Every read is audit-logged.
+model MedicalDocument {
+  id         String   @id @default(cuid())
+  ownerId    String
+  owner      User     @relation("MedicalDocOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  uploaderId String
+  uploader   User     @relation("MedicalDocUploader", fields: [uploaderId], references: [id])
+  title      String
+  type       String   @default("MEDICAL_IMAGE") // MEDICAL_IMAGE | REFERRAL | LAB_REPORT | SCAN | INSURANCE_CARD | SHA_CARD | OTHER
+  fileKey    String   @unique
+  fileName   String
+  mimeType   String
+  notes      String?
+  createdAt  DateTime @default(now())
+}
+
+// ─── Practitioner compliance evidence (licence uploads, expiry tracking) ──
+// Backs the Verification centre: admins approve/reject per document, the
+// profile can only be VERIFIED once required evidence is APPROVED. Auto
+// flips to EXPIRED past the expiry date.
+model ComplianceDocument {
+  id             String   @id @default(cuid())
+  practitionerId String
+  practitioner   User     @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+  type           String   // KMPDC_LICENCE | NCK_LICENCE | COC_LICENCE | PPB_LICENCE | KMLTTB_LICENCE | KNDI_LICENCE | ANNUAL_PRACTICE_CERT | PROFESSIONAL_INDEMNITY | GOOD_CONDUCT | KRA_PIN | SHA_ACCREDITATION | QUALIFICATION_CERT
+  fileKey        String
+  fileName       String
+  expiryDate     String?  // YYYY-MM-DD
+  status         String   @default("PENDING") // PENDING | APPROVED | REJECTED | EXPIRED
+  note           String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// ─── AI health chat ─────────────────────────────────────────────
+// A patient's conversation with the AfyaYetu AI health assistant.
+// Session is scoped to one patient; every message stored for audit.
+// The assistant NEVER diagnoses — it offers first-aid guidance,
+// symptom triage and when-to-see-a-doctor advice with disclaimers.
+model AiChatSession {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String        @default("New chat")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  messages  AiChatMessage[]
+}
+
+model AiChatMessage {
+  id        String        @id @default(cuid())
+  sessionId String
+  session   AiChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String        // user | assistant | system
+  content   String
+  simulated Boolean       @default(false)
+  createdAt DateTime      @default(now())
+}
+
+// ─── Homepage banners (admin-managed) ─────────────────────────────
+// Health campaigns, promotions, seasonal reminders — the "Health
+// campaigns and promotions" line from the patient module spec.
+model Banner {
+  id       String  @id @default(cuid())
+  title    String
+  subtitle String?
+  imageUrl String  // /api/files/public/<key>
+  linkUrl  String?
+  active   Boolean @default(true)
+  sort     Int     @default(0)
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+prisma/dev.db
+prisma/dev.db-journal
+.env
+*.tsbuildinfo
+next-env.d.ts
+
+_quarantine/
+uploads/public/*
+uploads/secure/*
+!uploads/public/.gitkeep
+!uploads/secure/.gitkeep
+.env.local
+.env.production
+*.log
