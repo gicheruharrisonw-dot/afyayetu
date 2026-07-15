@@ -15,17 +15,53 @@ export default function AdminBannersPage() {
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  // Homepage hero background photo
+  const [heroImageUrl, setHeroImageUrl] = useState("");
+  const [heroUploading, setHeroUploading] = useState(false);
+  const [heroMsg, setHeroMsg] = useState("");
+
   async function load() {
     try {
-      const res = await fetch("/api/admin/banners");
+      const [res, heroRes] = await Promise.all([
+        fetch("/api/admin/banners"),
+        fetch("/api/admin/hero"),
+      ]);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not load banners");
       setBanners(data.banners || []);
+      setHeroImageUrl((await heroRes.json()).heroImageUrl || "");
     } catch (e: any) {
       setError(e.message);
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleHeroFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setHeroUploading(true); setError(""); setHeroMsg("");
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("kind", "public");
+      const up = await (await fetch("/api/upload", { method: "POST", body: fd })).json();
+      if (!up.url) throw new Error(up.error || "Upload failed");
+      const save = await fetch("/api/admin/hero", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imageUrl: up.url }),
+      });
+      if (!save.ok) throw new Error("Could not save hero image");
+      setHeroImageUrl(up.url);
+      setHeroMsg("Homepage hero photo updated. Refresh the home page to see it.");
+    } catch (e: any) { setError(e.message); } finally { setHeroUploading(false); }
+  }
+
+  async function resetHero() {
+    if (!confirm("Remove the photo and go back to the Mount Kenya illustration?")) return;
+    await fetch("/api/admin/hero", { method: "DELETE" });
+    setHeroImageUrl(""); setHeroMsg("Reverted to the Mount Kenya illustration.");
   }
 
   useEffect(() => {
@@ -106,6 +142,42 @@ export default function AdminBannersPage() {
       </div>
 
       {error && <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
+      {heroMsg && <div className="card border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">{heroMsg}</div>}
+
+      {/* Homepage hero background photo */}
+      <div className="card space-y-3 p-6">
+        <p className="font-display text-xl font-semibold text-[var(--pine-deep)]">Homepage hero photo</p>
+        <p className="text-sm text-emerald-950/60">
+          The big background image behind the landing-page headline. Upload your own Mount Kenya photo (landscape,
+          at least 1600px wide, JPG/PNG/WEBP). Leave it empty to use the built-in Mount Kenya illustration.
+          You must have the rights to any photo you upload.
+        </p>
+        {heroImageUrl ? (
+          <div className="space-y-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={heroImageUrl} alt="Current hero" className="h-40 w-full rounded-xl object-cover" />
+            <div className="flex flex-wrap gap-2">
+              <label className={`inline-flex cursor-pointer ${heroUploading ? "opacity-60" : ""}`}>
+                <input type="file" accept=".jpg,.jpeg,.png,.webp" className="hidden" onChange={handleHeroFile} disabled={heroUploading} />
+                <span className="btn-ghost text-sm">{heroUploading ? "Uploading…" : "Replace photo"}</span>
+              </label>
+              <button onClick={resetHero} className="text-sm font-semibold text-red-700 hover:underline">
+                Use illustration instead
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <div className="flex h-40 w-full items-center justify-center rounded-xl bg-[var(--sage)]/50 text-sm text-emerald-950/60">
+              Currently showing the Mount Kenya illustration
+            </div>
+            <label className={`inline-flex cursor-pointer ${heroUploading ? "opacity-60" : ""}`}>
+              <input type="file" accept=".jpg,.jpeg,.png,.webp" className="hidden" onChange={handleHeroFile} disabled={heroUploading} />
+              <span className="btn-primary text-sm">{heroUploading ? "Uploading…" : "Upload Mount Kenya photo"}</span>
+            </label>
+          </div>
+        )}
+      </div>
 
       <form onSubmit={createBanner} className="card space-y-4 p-6">
         <p className="font-display text-xl font-semibold text-[var(--pine-deep)]">New banner</p>

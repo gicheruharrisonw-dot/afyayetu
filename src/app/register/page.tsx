@@ -141,52 +141,26 @@ function RegisterForm() {
                     {specialties.map((s) => <option key={s.id}>{s.name}</option>)}
                   </select>
                 </div>
-                <div>
-                  <label className="label">Registration no. (e.g. KMPDC/12345)</label>
-                  <input required className="input" onChange={set("registrationNumber")} />
-                </div>
-                <div>
-                  <label className="label">Practising licence no.</label>
-                  <input required className="input" onChange={set("licenceNumber")} />
-                </div>
-                <div>
-                  <label className="label">Consultation fee (KES)</label>
-                  <input type="number" min={0} className="input" onChange={set("consultationFee")} />
-                </div>
-                <div>
-                  <label className="label">Years of experience</label>
-                  <input type="number" min={0} className="input" onChange={set("yearsExperience")} />
-                </div>
               </div>
             )}
 
             {type === "FACILITY" && (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="label">Facility type</label>
-                  <select className="input" onChange={set("facilityType")} defaultValue="Clinic">
-                    {FACILITY_TYPES.map((f) => <option key={f}>{f}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="label">Business registration no.</label>
-                  <input required className="input" onChange={set("registrationNumber")} />
-                </div>
-                <div>
-                  <label className="label">Facility licence (MOH)</label>
-                  <input required className="input" onChange={set("facilityLicence")} />
-                </div>
-                <div>
-                  <label className="label">KRA PIN</label>
-                  <input className="input" onChange={set("kraPin")} />
-                </div>
+              <div>
+                <label className="label">Facility type</label>
+                <select className="input" onChange={set("facilityType")} defaultValue="Clinic">
+                  {FACILITY_TYPES.map((f) => <option key={f}>{f}</option>)}
+                </select>
               </div>
             )}
 
             {type !== "PATIENT" && (
               <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                Your account will show as <strong>Pending verification</strong> until our team confirms your
-                licence with the relevant regulator (KMPDC, NCK, COC, PPB, KMLTTB…). You can sign in meanwhile.
+                Just the basics for now. Right after you create your account we&apos;ll ask for your{" "}
+                {type === "PRACTITIONER"
+                  ? "registration & licence numbers, fees and experience"
+                  : "business registration, facility licence and KRA PIN"}{" "}
+                and your compliance documents. Your account stays <strong>Pending verification</strong>
+                {" "}until our team confirms them.
               </p>
             )}
 

@@ -32,18 +32,56 @@ export default function OnboardingPage() {
   const [uploadingType, setUploadingType] = useState("");
   const [expiryDrafts, setExpiryDrafts] = useState<Record<string, string>>({});
 
+  // Professional / facility details — collected here, right after account creation.
+  const [me, setMe] = useState<any>(null);
+  const [details, setDetails] = useState<any>({});
+  const [savingDetails, setSavingDetails] = useState(false);
+  const [detailsSaved, setDetailsSaved] = useState(false);
+
   async function load() {
     try {
-      const res = await fetch("/api/practitioner/compliance");
+      const [res, meRes] = await Promise.all([
+        fetch("/api/practitioner/compliance"),
+        fetch("/api/me"),
+      ]);
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || "Could not load onboarding");
       setData(d);
+      const meData = (await meRes.json()).user;
+      setMe(meData);
+      const pp = meData?.practitionerProfile, fp = meData?.facilityProfile;
+      setDetails(pp
+        ? { registrationNumber: pp.registrationNumber || "", licenceNumber: pp.licenceNumber || "",
+            yearsExperience: pp.yearsExperience || "", consultationFee: pp.consultationFee || "",
+            telemedicineFee: pp.telemedicineFee || "", homeVisitFee: pp.homeVisitFee || "" }
+        : fp
+        ? { registrationNumber: fp.registrationNumber || "", facilityLicence: fp.facilityLicence || "",
+            kraPin: fp.kraPin || "", shaAccreditation: fp.shaAccreditation || "", address: fp.address || "",
+            is24Hour: fp.is24Hour || false }
+        : {});
     } catch (e: any) {
       setError(e.message);
     } finally {
       setLoading(false);
     }
   }
+
+  async function saveDetails(e: React.FormEvent) {
+    e.preventDefault();
+    setSavingDetails(true); setError("");
+    try {
+      const res = await fetch("/api/provider/profile", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(details),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Could not save details");
+      setDetailsSaved(true); setTimeout(() => setDetailsSaved(false), 2500);
+      load();
+    } catch (e: any) { setError(e.message); } finally { setSavingDetails(false); }
+  }
+
+  const dset = (k: string) => (e: React.ChangeEvent<any>) =>
+    setDetails((f: any) => ({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
 
   useEffect(() => { load(); }, []);
 
@@ -152,6 +190,55 @@ export default function OnboardingPage() {
       </div>
 
       {error && <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
+      {detailsSaved && <div className="card border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">Details saved.</div>}
+
+      {/* Your details — the fields moved out of the sign-up form */}
+      <form onSubmit={saveDetails} className="card p-6">
+        <p className="font-display text-lg font-semibold text-[var(--pine-deep)]">
+          {me?.practitionerProfile ? "Your professional details" : "Your facility details"}
+        </p>
+        <p className="mt-1 text-sm text-emerald-950/60">
+          {me?.practitionerProfile
+            ? "Your registration & practising licence numbers, fees and experience. These appear on your public profile and help patients choose you."
+            : "Your business registration, MOH facility licence, KRA PIN and operating details."}
+        </p>
+
+        {me?.practitionerProfile ? (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div><label className="label">Registration no. (e.g. KMPDC/12345)</label>
+              <input className="input" value={details.registrationNumber || ""} onChange={dset("registrationNumber")} /></div>
+            <div><label className="label">Practising licence no.</label>
+              <input className="input" value={details.licenceNumber || ""} onChange={dset("licenceNumber")} /></div>
+            <div><label className="label">Years of experience</label>
+              <input type="number" min={0} className="input" value={details.yearsExperience || ""} onChange={dset("yearsExperience")} /></div>
+            <div><label className="label">Consultation fee (KES)</label>
+              <input type="number" min={0} className="input" value={details.consultationFee || ""} onChange={dset("consultationFee")} /></div>
+            <div><label className="label">Telemedicine fee (KES)</label>
+              <input type="number" min={0} className="input" value={details.telemedicineFee || ""} onChange={dset("telemedicineFee")} /></div>
+            <div><label className="label">Home visit fee (KES)</label>
+              <input type="number" min={0} className="input" value={details.homeVisitFee || ""} onChange={dset("homeVisitFee")} /></div>
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div><label className="label">Business registration no.</label>
+              <input className="input" value={details.registrationNumber || ""} onChange={dset("registrationNumber")} /></div>
+            <div><label className="label">Facility licence (MOH)</label>
+              <input className="input" value={details.facilityLicence || ""} onChange={dset("facilityLicence")} /></div>
+            <div><label className="label">KRA PIN</label>
+              <input className="input" value={details.kraPin || ""} onChange={dset("kraPin")} /></div>
+            <div><label className="label">SHA accreditation (if any)</label>
+              <input className="input" value={details.shaAccreditation || ""} onChange={dset("shaAccreditation")} /></div>
+            <div className="sm:col-span-2"><label className="label">Physical address</label>
+              <input className="input" value={details.address || ""} onChange={dset("address")} placeholder="e.g. Utawala, Eastern Bypass, Nairobi" /></div>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={!!details.is24Hour} onChange={dset("is24Hour")} /> Open 24/7
+            </label>
+          </div>
+        )}
+        <button type="submit" disabled={savingDetails} className="btn-primary mt-4 text-sm">
+          {savingDetails ? "Saving…" : "Save details"}
+        </button>
+      </form>
 
       <div className="card p-6">
         <div className="flex items-center justify-between">

@@ -3,7 +3,8 @@ import { db } from "@/lib/db";
 import { requireSession, AuthError } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 
-const TYPES = ["AMBULANCE", "PATIENT_TRANSPORT", "HOME_NURSING", "CHILDCARE", "AGED_CARE", "PHARMACY_DELIVERY", "LAB_TEST", "RADIOLOGY", "DNA_TEST"];
+const TYPES = ["AMBULANCE", "PATIENT_TRANSPORT", "HOME_NURSING", "CHILDCARE", "AGED_CARE", "PHARMACY_DELIVERY", "LAB_TEST", "RADIOLOGY", "DNA_TEST",
+  "HOME_CARE", "PERSONAL_CARE", "COMMUNITY_CARE", "EMERGENCY_CARE", "REHAB_CARE", "SPECIALIST_CARE", "DIAGNOSTIC_CARE", "CARE_PACKAGE"];
 
 export async function GET() {
   try {
@@ -36,7 +37,7 @@ export async function POST(req: NextRequest) {
     }
     const r = await db.serviceRequest.create({
       data: {
-        patientId: session.userId, type: b.type, facilityId: b.facilityId || null, prescriptionKey: b.prescriptionKey || null,
+        patientId: session.userId, type: b.type, facilityId: b.facilityId || null, prescriptionKey: b.prescriptionKey || null, careType: b.careType || null,
         details: (b.forMember ? `For ${String(b.forMember).slice(0, 100)}: ` : "") + String(b.details).slice(0, 900), phone: String(b.phone).slice(0, 20),
         county: b.county || null, pickup: b.pickup || null, dropoff: b.dropoff || null,
         date: b.date || null, time: b.time || null,

@@ -353,6 +353,7 @@ model ServiceRequest {
   patientId  String
   facilityId String?  // chosen verified facility (user id); null = unassigned, coordinator routes
   prescriptionKey String? // uploaded script for pharmacy delivery (secure file key)
+  careType   String?  // specific care requested, e.g. "Home Nursing", "Physiotherapy"
   type      String   // AMBULANCE | PATIENT_TRANSPORT | HOME_NURSING
   details   String
   county    String?

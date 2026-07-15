@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import PublicHeader, { PublicFooter } from "@/components/PublicHeader";
 import ServiceFinder from "@/components/ServiceFinder";
+import { MountKenyaBg } from "@/components/Illustrations";
 
 export const dynamic = "force-dynamic";
 
@@ -19,13 +20,25 @@ export default async function LandingPage() {
     db.banner.findMany({ where: { active: true }, orderBy: { sort: "asc" }, take: 4 }),
   ]);
 
+  const heroSetting = await db.systemSetting.findUnique({ where: { key: "heroImageUrl" } });
+  const heroImageUrl = heroSetting?.value || "";
+
   return (
     <main>
       <PublicHeader />
 
-      {/* Hero */}
-      <section className="bg-[var(--pine-deep)] text-white">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:py-24">
+      {/* Hero — Mount Kenya (uploaded photo, or the illustration as fallback) */}
+      <section className="relative overflow-hidden bg-[var(--pine-deep)] text-white">
+        {heroImageUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img src={heroImageUrl} alt="Mount Kenya" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <MountKenyaBg className="absolute inset-0 h-full w-full" />
+        )}
+        {/* readability overlay: darken left/bottom where the text sits */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[var(--pine-deep)]/95 via-[var(--pine-deep)]/70 to-[var(--pine-deep)]/20" aria-hidden="true" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--pine-deep)]/80 to-transparent" aria-hidden="true" />
+        <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:py-28">
           <div>
             <p className="mb-3 text-sm font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
               Karibu AfyaYetu

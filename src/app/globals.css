@@ -79,6 +79,11 @@ body {
   @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
 }
 
+/* Availability / mode chip (before-school, after-hours, telehealth, etc.) */
+.chip-time {
+  @apply inline-flex items-center gap-1 rounded-full bg-[var(--sage)] px-2.5 py-0.5 text-xs font-bold text-[var(--pine-deep)];
+}
+
 ::selection {
   background: var(--gold);
   color: var(--ink);

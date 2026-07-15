@@ -82,6 +82,77 @@ export function DoctorArt({ className = "" }: { className?: string }) {
   );
 }
 
+/** Mount Kenya at dawn — full-bleed hero background (snow-capped peaks,
+    sunrise glow, receding foothills, acacia silhouettes). Self-contained SVG. */
+export function MountKenyaBg({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 1200 600" className={className} preserveAspectRatio="xMidYMid slice"
+      xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="mkSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#06251f" />
+          <stop offset="0.45" stopColor="#0a3d33" />
+          <stop offset="0.7" stopColor="#155e49" />
+          <stop offset="0.86" stopColor="#c8792e" />
+          <stop offset="1" stopColor="#f0b429" />
+        </linearGradient>
+        <radialGradient id="mkSun" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stopColor="#ffe9b0" />
+          <stop offset="0.5" stopColor="#f0b429" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#f0b429" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="mkPeak" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#4a4f57" />
+          <stop offset="1" stopColor="#20262b" />
+        </linearGradient>
+      </defs>
+
+      {/* sky */}
+      <rect width="1200" height="600" fill="url(#mkSky)" />
+      {/* stars */}
+      {[[120,60],[260,110],[420,50],[600,90],[820,70],[980,130],[1080,60],[700,40],[340,150]].map(([x,y],i)=>(
+        <circle key={i} cx={x} cy={y} r={i % 3 === 0 ? 1.6 : 1} fill="#fff" opacity="0.5" />
+      ))}
+      {/* dawn sun glow behind the massif */}
+      <circle cx="620" cy="360" r="200" fill="url(#mkSun)" />
+      <circle cx="620" cy="360" r="46" fill="#ffe9b0" opacity="0.9" />
+
+      {/* distant ridge */}
+      <path d="M0 420 L180 350 L360 400 L560 330 L760 390 L980 340 L1200 400 L1200 600 L0 600 Z" fill="#0e5748" opacity="0.55" />
+
+      {/* Mount Kenya massif with jagged peaks (Batian · Nelion · Lenana) */}
+      <path d="M330 470
+        L470 300 L505 340 L545 250 L575 300 L620 210 L665 300 L700 255 L745 330 L790 300 L880 470 Z"
+        fill="url(#mkPeak)" />
+      {/* snow caps */}
+      <path d="M545 250 L575 300 L620 210 L665 300 L700 255 L672 300
+               L620 246 L590 300 L575 300 L545 250 Z" fill="#f7fbf9" opacity="0.95" />
+      <path d="M470 300 L505 340 L522 318 L500 300 Z" fill="#f7fbf9" opacity="0.8" />
+      <path d="M745 330 L790 300 L775 330 Z" fill="#f7fbf9" opacity="0.8" />
+      {/* snow streaks down the slopes */}
+      <path d="M620 246 L612 320 L628 320 Z" fill="#f7fbf9" opacity="0.6" />
+      <path d="M575 300 L568 360 L584 360 Z" fill="#dcebe4" opacity="0.4" />
+      <path d="M665 300 L660 350 L676 350 Z" fill="#dcebe4" opacity="0.4" />
+
+      {/* foreground hills */}
+      <path d="M0 500 L220 450 L430 505 L660 455 L900 510 L1200 460 L1200 600 L0 600 Z" fill="#0a3d33" />
+      <path d="M0 545 L300 505 L620 550 L920 510 L1200 545 L1200 600 L0 600 Z" fill="#062a22" />
+
+      {/* acacia silhouettes */}
+      <g fill="#041f18">
+        <g transform="translate(120 505)">
+          <rect x="-2" y="0" width="4" height="55" />
+          <path d="M-45 8 Q0 -22 45 8 Q0 -2 -45 8 Z" />
+        </g>
+        <g transform="translate(1040 512) scale(0.8)">
+          <rect x="-2" y="0" width="4" height="55" />
+          <path d="M-45 8 Q0 -22 45 8 Q0 -2 -45 8 Z" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 export function HeroArt({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 240 200" className={className} role="img" aria-label="Kenyan digital healthcare">

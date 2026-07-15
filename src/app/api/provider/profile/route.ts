@@ -14,11 +14,29 @@ export async function PATCH(req: NextRequest) {
         data: {
           ...(body.biography !== undefined && { biography: String(body.biography).slice(0, 2000) }),
           ...(body.languages !== undefined && { languages: String(body.languages).slice(0, 200) }),
+          ...(body.registrationNumber !== undefined && { registrationNumber: String(body.registrationNumber).slice(0, 60) }),
+          ...(body.licenceNumber !== undefined && { licenceNumber: String(body.licenceNumber).slice(0, 60) }),
+          ...(body.regulatoryBody !== undefined && { regulatoryBody: String(body.regulatoryBody).slice(0, 20) }),
+          ...(body.yearsExperience !== undefined && { yearsExperience: Number(body.yearsExperience) || 0 }),
           ...(body.consultationFee !== undefined && { consultationFee: Number(body.consultationFee) || 0 }),
           ...(body.telemedicineFee !== undefined && { telemedicineFee: Number(body.telemedicineFee) || 0 }),
           ...(body.homeVisitFee !== undefined && { homeVisitFee: Number(body.homeVisitFee) || 0 }),
           ...(body.offersTelemedicine !== undefined && { offersTelemedicine: Boolean(body.offersTelemedicine) }),
           ...(body.offersHomeVisits !== undefined && { offersHomeVisits: Boolean(body.offersHomeVisits) }),
+        },
+      });
+    }
+
+    if (session.role === "FACILITY") {
+      await db.facilityProfile.updateMany({
+        where: { userId: session.userId },
+        data: {
+          ...(body.registrationNumber !== undefined && { registrationNumber: String(body.registrationNumber).slice(0, 60) }),
+          ...(body.facilityLicence !== undefined && { facilityLicence: String(body.facilityLicence).slice(0, 60) }),
+          ...(body.kraPin !== undefined && { kraPin: String(body.kraPin).slice(0, 30) }),
+          ...(body.shaAccreditation !== undefined && { shaAccreditation: String(body.shaAccreditation).slice(0, 60) }),
+          ...(body.address !== undefined && { address: String(body.address).slice(0, 200) }),
+          ...(body.is24Hour !== undefined && { is24Hour: Boolean(body.is24Hour) }),
         },
       });
     }

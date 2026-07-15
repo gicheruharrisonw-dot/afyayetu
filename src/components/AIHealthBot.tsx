@@ -88,14 +88,14 @@ export default function AIHealthBot() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Open AI health assistant"
-          className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--gold)] text-2xl shadow-lg transition hover:scale-105"
+          className="fixed bottom-24 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--gold)] text-2xl shadow-lg transition hover:scale-105 md:bottom-6 md:right-6"
         >
           <span aria-hidden="true">💬</span>
         </button>
       )}
 
       {open && (
-        <div className="fixed bottom-6 right-6 z-50 flex h-[560px] max-h-[calc(100vh-4rem)] w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-emerald-900/10 bg-white shadow-2xl">
+        <div className="fixed bottom-24 right-4 z-50 flex h-[560px] max-h-[calc(100vh-8rem)] w-[380px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-emerald-900/10 bg-white shadow-2xl md:bottom-6 md:right-6 md:max-h-[calc(100vh-4rem)]">
           <div className="kanga-strip" aria-hidden="true" />
           <div className="flex items-center justify-between bg-[var(--pine-deep)] px-4 py-3 text-white">
             <div>

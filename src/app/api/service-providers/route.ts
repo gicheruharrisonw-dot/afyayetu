@@ -12,6 +12,14 @@ const TYPE_MATCH: Record<string, (f: any) => boolean> = {
   LAB_TEST: (f) => f.facilityType === "Laboratory" || f.hasLaboratory,
   RADIOLOGY: (f) => ["Imaging Centre", "Diagnostic Centre", "Hospital"].includes(f.facilityType),
   DNA_TEST: (f) => f.facilityType === "Laboratory" || f.facilityType === "Hospital" || f.hasLaboratory,
+  HOME_CARE: (f) => ["Home Healthcare Agency", "Nursing Home", "Rehabilitation Centre"].includes(f.facilityType),
+  PERSONAL_CARE: (f) => ["Home Healthcare Agency", "Nursing Home", "Aged Care Facility"].includes(f.facilityType),
+  COMMUNITY_CARE: (f) => ["Home Healthcare Agency", "Medical Centre", "Clinic", "Dispensary"].includes(f.facilityType),
+  EMERGENCY_CARE: (f) => f.facilityType === "Ambulance Company" || f.hasEmergency || f.hasAmbulance,
+  REHAB_CARE: (f) => ["Rehabilitation Centre", "Hospital", "Home Healthcare Agency"].includes(f.facilityType),
+  SPECIALIST_CARE: (f) => ["Hospital", "Medical Centre", "Clinic"].includes(f.facilityType),
+  DIAGNOSTIC_CARE: (f) => ["Laboratory", "Imaging Centre", "Diagnostic Centre", "Hospital"].includes(f.facilityType) || f.hasLaboratory,
+  CARE_PACKAGE: (f) => ["Home Healthcare Agency", "Nursing Home", "Aged Care Facility", "Hospital"].includes(f.facilityType),
 };
 
 // Verified facilities offering a given "other service", with the metrics
