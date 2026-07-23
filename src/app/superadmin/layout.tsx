@@ -6,7 +6,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       title="Super Admin"
       nav={[
         { href: "/superadmin", label: "Executive dashboard" },
+        { href: "/superadmin/control-centre", label: "Control centre" },
         { href: "/superadmin/analytics", label: "Business analytics" },
+        { href: "/superadmin/master-data", label: "Master data" },
         { href: "/superadmin/payments", label: "Payments" },
         { href: "/superadmin/audit", label: "Audit logs" },
         { href: "/superadmin/settings", label: "System settings" },
